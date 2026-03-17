@@ -1,0 +1,43 @@
+{
+  description = "@{{DESC}}";
+  inputs = {
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
+  outputs = inputs @ {flake-parts, ...}:
+    flake-parts.lib.mkFlake {inherit inputs;} {
+      systems = ["x86_64-linux"];
+      perSystem = { system, pkgs, lib, ... }: let
+        dependencies = with pkgs; [
+          @EXPAND{{ DEPS "\n" }}
+        ];
+      in {
+        devShells.default = pkgs.mkShell {
+          packages = with pkgs; [
+            odin
+            gnumake
+          ] ++ dependencies;
+        };
+        packages = rec {
+          @{{NAME}} = pkgs.stdenv.mkDerivation {
+            pname = "@{{NAME}}";
+            version = "0.1";
+            src = ./.;
+
+            nativeBuildInputs = with pkgs; [ odin ] ++ dependencies;
+            buildInputs = [];
+
+            DESTDIR = placeholder "out";
+            PREFIX = "";
+
+            meta = {
+              description = "@{{DESC}}";
+              homepage = "@{{REPO}}";
+              license = lib.licenses.gpl3Only;
+            };
+          };
+          default = @{{NAME}};
+        };
+      };
+    };
+}

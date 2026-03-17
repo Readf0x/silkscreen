@@ -1,0 +1,6 @@
+package @{{NAME}}
+
+main :: proc() {
+  
+}
+

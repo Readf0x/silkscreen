@@ -3,10 +3,10 @@ BINDIR ?= $(PREFIX)/bin
 MANDIR ?= $(PREFIX)/share/man
 
 build:
-	odin build . -out:silkscreen
+	odin build .$(if $(filter true,$(DEBUG)), -debug) -out:silkscreen
 
-debug:
-	odin build . -debug -out:silkscreen
+run: build
+	./silkscreen
 
 install: build
 	install -Dm755 silkscreen "$(DESTDIR)$(BINDIR)/silkscreen"

@@ -1,0 +1,13 @@
+PREFIX ?= /usr/local
+BINDIR ?= $(PREFIX)/bin
+MANDIR ?= $(PREFIX)/share/man
+DEBUG ?= false
+
+build:
+	odin build .$(if $(filter true,$(DEBUG)), -debug) -out:@{{NAME}}
+
+run: build
+	./@{{NAME}}
+
+install: build
+	install -Dm755 @{{NAME}} "$(DESTDIR)$(BINDIR)/@{{NAME}}"
