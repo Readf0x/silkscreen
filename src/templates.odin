@@ -121,6 +121,11 @@ process_args :: proc(args: ^Template_Arguments) {
 	args["NAME"] = opts.name
 	// if opts.verbose do fmt.println(args)
 
+	parse_args(args)
+	args_input(args)
+}
+
+parse_args :: proc(args: ^Template_Arguments) {
 	for arg, &val in args {
 		switch &v in val {
 		case string:

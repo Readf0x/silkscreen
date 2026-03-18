@@ -1,5 +1,9 @@
+#+feature using-stmt
 package silkscreen
 
+import "core:strings"
+import "core:bufio"
+import "core:terminal/ansi"
 import "base:runtime"
 import "core:flags"
 import "core:fmt"
@@ -50,6 +54,26 @@ setup_options :: proc() {
 	when ODIN_DEBUG {
 		opts.verbose = true
 		fmt.println(opts)
+	}
+}
+
+args_input :: proc(args: ^Template_Arguments) {
+	using ansi
+	for arg, &val in args do if arg != "NAME" {
+		fmt.printfln(CSI+FG_BRIGHT_BLACK+SGR+`Default: "%s"`+CSI+RESET+SGR, val)
+		fmt.printf(CSI+FG_GREEN+SGR+"%s: "+CSI+RESET+SGR, arg)
+
+		scanner: bufio.Scanner
+		bufio.scanner_init(&scanner, os.to_stream(os.stdin), context.temp_allocator)
+		defer bufio.scanner_destroy(&scanner)
+
+		if !bufio.scanner_scan(&scanner) do break
+		line := bufio.scanner_text(&scanner)
+
+		if line != "" {
+			if arg_is_list(val) do val = strings.split_multi(line, { ", ", "," })
+			else do val = line
+		}
 	}
 }
 
