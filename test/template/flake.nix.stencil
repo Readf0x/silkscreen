@@ -9,7 +9,7 @@
       systems = ["x86_64-linux"];
       perSystem = { system, pkgs, lib, ... }: let
         dependencies = with pkgs; [
-          @EXPAND{{ DEPS "\n" }}
+          @EXPAND{{ DEPS "\n          " }}
         ];
       in {
         devShells.default = pkgs.mkShell {

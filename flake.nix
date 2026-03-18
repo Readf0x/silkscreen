@@ -20,6 +20,7 @@ rec {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             odin
+            ols
             gnumake
           ] ++ dependencies;
         };

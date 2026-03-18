@@ -2,8 +2,10 @@ PREFIX ?= /usr/local
 BINDIR ?= $(PREFIX)/bin
 MANDIR ?= $(PREFIX)/share/man
 
-build:
+silkscreen: $(wildcard *.odin)
 	odin build .$(if $(filter true,$(DEBUG)), -debug) -out:silkscreen
+
+build: silkscreen
 
 run: build
 	./silkscreen
