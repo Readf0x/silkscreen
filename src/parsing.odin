@@ -92,7 +92,7 @@ parse_data :: proc(data: string, args: ^Template_Arguments, allocator := context
 			if len(ref) == 1 && ref[0] == '\\' {
 				// capture is escaped
 				if opts.verbose do fmt.printfln("escaped capture at %v", capture.pos[0])
-				//[TODO] handle double backslash
+				// Issue(E872): handle double backslash
 				// the backslash to the backslash to the thing that's just begun
 				append(&replacements, Replacement{ capture.pos[0], capture.groups[0][1:] })
 			} else {
