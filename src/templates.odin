@@ -145,21 +145,19 @@ parse_templates :: proc(args: ^Template_Arguments) {
 	file_arena: vmem.Arena
 	vmem_err := vmem.arena_init_growing(&file_arena)
 	ensure(vmem_err == nil)
-	file_alloc := vmem.arena_allocator(&file_arena)
-	files, _ := os.read_directory_by_path(opts.path, 0, context.allocator)
 
-	context.allocator = file_alloc
-	for file in files {
+	walk_directory_tree(opts.path, proc(file: os.File_Info, arena: ^vmem.Arena, args: ^Template_Arguments) {
 		if strings.has_suffix(file.name, ".stencil") {
-			contents, os_err := os.read_entire_file(file.fullpath, context.allocator)
+			context.allocator = vmem.arena_allocator(arena)
+			contents, os_err := os.read_entire_file_from_path(file.fullpath, context.allocator)
 			if os_err != os.General_Error.None {
 				fmt.println(os_err)
-				continue
+				return
 			}
 			os_err = os.remove(file.fullpath)
 			if os_err != os.General_Error.None {
 				fmt.println(os_err)
-				continue
+				return
 			}
 			parsed, err := parse_data(transmute (string) contents, args)
 			if err != nil {
@@ -171,7 +169,7 @@ parse_templates :: proc(args: ^Template_Arguments) {
 				case os.Error:
 					fmt.println(e)
 				}
-				continue
+				return
 			}
 			os_err = os.write_entire_file(
 				strings.trim_suffix(file.fullpath, ".stencil"),
@@ -180,12 +178,29 @@ parse_templates :: proc(args: ^Template_Arguments) {
 			)
 			if os_err != os.General_Error.None {
 				fmt.println(os_err)
-				continue
+				return
 			}
-			vmem.arena_free_all(&file_arena)
+			vmem.arena_free_all(arena)
 		}
-	}
+	}, &file_arena, args)
 
 	vmem.arena_destroy(&file_arena)
+}
+
+walk_directory_tree :: proc(
+	path: string,
+	callback: proc(file: os.File_Info, arena: ^vmem.Arena, args: ^Template_Arguments),
+	arena: ^vmem.Arena,
+	args: ^Template_Arguments,
+) {
+	files, _ := os.read_directory_by_path(path, 0, context.allocator)
+	defer delete(files)
+	for file in files {
+		if file.type == .Directory {
+			walk_directory_tree(file.fullpath, callback, arena, args)
+		} else {
+			callback(file, arena, args)
+		}
+	}
 }
 
