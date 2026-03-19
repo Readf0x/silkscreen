@@ -34,6 +34,7 @@ setup_options :: proc() {
 	switch err in flags.parse(&opts, os.args[1:], .Unix) {
 	case flags.Help_Request:
 		fmt.println(Help_Message)
+		os.exit(0)
 	case flags.Validation_Error:
 		fmt.println(err.message)
 		os.exit(1)
