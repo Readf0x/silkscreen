@@ -18,4 +18,4 @@ install: build
 	install -Dm644 static/silkscreen.1 "$(DESTDIR)$(MANDIR)/man1/silkscreen.1"
 	# install -Dm644 static/silkscreen.bash "$(DESTDIR)$(BASHCOMPDIR)/silkscreen"
 	# install -Dm644 static/silkscreen.zsh "$(DESTDIR)$(ZSHCOMPDIR)/_silkscreen"
-	# install -Dm644 static/silkscreen.fish "$(DESTDIR)$(FISHCOMPDIR)/silkscreen.fish"
+	install -Dm644 static/silkscreen.fish "$(DESTDIR)$(FISHCOMPDIR)/silkscreen.fish"

@@ -1,43 +1,39 @@
-# Silkscreen fish completion
+complete -c silkscreen -e
 
-complete -c silkscreen -n 'test (count (commandline -poc)) -eq 1' -f -a '@ gh: https:// git+ssh:// ./ /' -d "template"
+complete -c silkscreen -f -n '__fish_is_nth_token 1' -a '(__silkscreen_template)' -d 'Template'
 
-complete -c silkscreen -n 'test (count (commandline -poc)) -eq 2' -f -a "(__silkscreen_project_name)" -d "project name"
+complete -c silkscreen -l templates-dir -r -F -d 'Templates directory'
+complete -c silkscreen -l git-server -r -d 'Git server'
+complete -c silkscreen -l path -r -F -d 'Output path'
 
-complete -c silkscreen -f -l templates-dir -r -d "Override SILKSCREEN_TEMPLATES_DIR" -a "(__fish_complete_directories (commandline -ct))"
+complete -c silkscreen -l default-sep -r -d 'List separator'
+complete -c silkscreen -l dry-run -d 'Print operations without performing them'
+complete -c silkscreen -l verbose -d 'Print extra info'
+complete -c silkscreen -l no-git-init -d 'Do not initialize a git repo'
+complete -c silkscreen -l help -s h -d 'Show help'
+complete -c silkscreen -l version -s v -d 'Show version'
 
-complete -c silkscreen -f -l git-server -r -d "Override SILKSCREEN_GIT_SERVER"
-
-complete -c silkscreen -f -l dry-run -d "Print operations without performing them"
-
-complete -c silkscreen -f -l verbose -d "Print extra info about operations"
-
-function __silkscreen_project_name
-    set -l cmd (commandline -poc)
-    if test (count $cmd) -ge 2
-        return
+function __silkscreen_template
+    set -l templates_dir
+    if set -q SILKSCREEN_TEMPLATES_DIR[1]
+        and test -d $SILKSCREEN_TEMPLATES_DIR
+        set templates_dir $SILKSCREEN_TEMPLATES_DIR
+    else if test -d "$HOME/Templates"
+        set templates_dir "$HOME/Templates"
     end
-    _fzf_complete --header-lines=1 --preview='echo "Project name: {1}"' -- $cmd
-end
-
-function __silkscreen_local_templates
-    set -l dir $PWD
-    while test $dir != /
-        if test -d $dir/Templates
-            ls -d $dir/Templates/*/ 2>/dev/null | sed 's|.*/||;s|/$||'
-            return
+    
+    if test -n "$templates_dir"
+        for d in $templates_dir/*
+            if test -d "$d" -a -f "$d/silkscreen.sjson"
+                string replace -r '.*/' '' -- "$d"
+            end
         end
-        set dir (dirname $dir)
     end
-end
-
-complete -c silkscreen -n '__fish_seen_subcommand_from @; and test (count (commandline -poc)) -eq 1' -f -a "(__silkscreen_owned_repos)" -d "owned repository"
-
-function __silkscreen_owned_repos
-    set -l git_server $SILKSCREEN_GIT_SERVER
-    if test -z "$git_server"
-        set git_server "https://github.com/$USER"
+    
+    find . -maxdepth 1 -type d ! -name '.' 2>/dev/null | while read dir
+        if test -f "$dir/silkscreen.sjson"
+            set -l name (string replace -r '^\./' '' -- $dir)
+            printf './%s/\n' "$name"
+        end
     end
-    set -l org (string replace -r '^https?://' '' -- $git_server)
-    echo "$org/"
 end
