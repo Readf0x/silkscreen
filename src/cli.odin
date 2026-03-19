@@ -1,6 +1,7 @@
 #+feature using-stmt
 package silkscreen
 
+import "core:slice"
 import "core:strings"
 import "core:bufio"
 import "core:terminal/ansi"
@@ -21,7 +22,15 @@ Options :: struct {
 }
 opts: Options
 
+versionInfo: string : #config(VERSION, "Not defined")
+
 setup_options :: proc() {
+	if slice.contains(os.args, "--version") || slice.contains(os.args, "-v") {
+		using ansi
+		when ODIN_DEBUG do fmt.printfln(CSI+FG_RED+SGR+"Debug build"+CSI+RESET+SGR)
+		fmt.println(versionInfo)
+		os.exit(0)
+	}
 	switch err in flags.parse(&opts, os.args[1:], .Unix) {
 	case flags.Help_Request:
 		fmt.println(Help_Message)
@@ -97,9 +106,13 @@ Flags:
         Overrides $SILKSCREEN_TEMPLATES_DIR
     --git-server:<path>
         Overrides $SILKSCREEN_GIT_SERVER
+		--path:<path>
+				Explicit output path
+		--default-sep:<string>
+				When expanding a list without the EXPAND function, this is the separator used. Defaults to ", "
     --dry-run
-        prints operations without performing them (enables verbose)
+        Prints operations without performing them (enables verbose)
     --verbose
-        prints extra info about operations
+        Prints extra info about operations
 `
 

@@ -13,13 +13,14 @@
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             odin
+            ols
             gnumake
           ] ++ dependencies;
         };
         packages = rec {
           silkscreen = pkgs.stdenv.mkDerivation {
             pname = "silkscreen";
-            version = "0.1";
+            version = "0.1.0";
             src = ./.;
 
             nativeBuildInputs = with pkgs; [ odin ] ++ dependencies;

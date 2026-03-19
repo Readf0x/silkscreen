@@ -1,0 +1,69 @@
+.TH SILKSCREEN 1 "March 2026" "silkscreen 0.1.0" "User Commands"
+.SH NAME
+silkscreen \- project templating tool
+.SH SYNOPSIS
+.B silkscreen <template> <name> [flags...]
+.SH DESCRIPTION
+.B silkscreen
+is a CLI tool that generates new projects from templates stored in git
+repositories or local directories.
+.SH ARGUMENTS
+.TP
+.BR <template>
+Reference to a template. Can be one of:
+.RS
+.TP
+Git repository URI:
+.IR 'https://gitserver.com/repo' ,
+.IR 'git+ssh://git@gitserver.com/repo'
+.TP
+Flake-style GitHub reference:
+.IR 'gh:name/repo'
+.TP
+Explicit path:
+.IR './path/to/template' ,
+.IR '/path/to/template'
+.TP
+Path inside configured folder (no leading slash):
+.IR 'path/to/template'
+(uses
+.IR $SILKSCREEN_TEMPLATES_DIR )
+.TP
+Owned repository (special handler):
+.IR '@repo_name'
+(@ is replaced by
+.IR $SILKSCREEN_GIT_SERVER/ )
+.RE
+.TP
+.BR <name>
+Project name and default output path.
+.SH FLAGS
+.TP
+.B \-\-templates\-dir\fI:<path>
+Overrides $SILKSCREEN_TEMPLATES_DIR.
+.TP
+.B \-\-git\-server\fI:<path>
+Overrides $SILKSCREEN_GIT_SERVER.
+.TP
+.B \-\-dry\-run
+Prints operations without performing them (enables verbose).
+.TP
+.B \-\-verbose
+Prints extra info about operations.
+.TP
+.B \-\-path\fI:<path>
+Explicit output path.
+.TP
+.B \-\-default\-sep\fI:<string>
+Separator used when expanding a list without the EXPAND function. Defaults to ", ".
+.SH ENVIRONMENT
+.TP
+.B SILKSCREEN_TEMPLATES_DIR
+Directory containing local templates. Defaults to
+.IR $HOME/Templates .
+.TP
+.B SILKSCREEN_GIT_SERVER
+Default git server for @ references. Defaults to
+.IR https://github.com/<user> .
+.SH SEE ALSO
+The silkscreen repository: https://git.gay/readf0x/silkscreen/
