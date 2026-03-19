@@ -6,6 +6,7 @@ import os "core:os/os2"
 General_Error :: enum u32 {
 	None,
 	Clone_Failed,
+	Init_Failed,
 }
 Error :: union {
 	General_Error,
@@ -29,5 +30,7 @@ main :: proc() {
 	if opts.verbose do fmt.println("------------")
 
 	parse_templates(&args)
+
+	post_hooks()
 }
 

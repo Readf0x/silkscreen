@@ -19,6 +19,7 @@ Options :: struct {
 	dry_run: bool,
 	verbose: bool,
 	default_sep: string,
+	no_git_init: bool,
 }
 opts: Options
 
@@ -87,6 +88,16 @@ args_input :: proc(args: ^Template_Arguments) {
 	}
 }
 
+post_hooks :: proc() -> Error {
+	p := os.process_start({
+		working_dir = opts.path,
+		command = { "git", "init" },
+	}) or_return
+	s := os.process_wait(p) or_return
+	if s.exit_code != 0 do return .Init_Failed
+	return nil
+}
+
 @(private="file")
 Help_Message :: 
 `Project templating tool
@@ -115,5 +126,7 @@ Flags:
         Prints operations without performing them (enables verbose)
     --verbose
         Prints extra info about operations
+		--no-git-init
+				Don't initialize a git repo
 `
 
