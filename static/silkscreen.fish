@@ -22,18 +22,17 @@ function __silkscreen_template
         set templates_dir "$HOME/Templates"
     end
     
+    set -l cmd (commandline -ct)
+    if string match -rq '^~\/' -- $cmd; or string match -rq '^\.?\./' -- $cmd
+        __fish_complete_directories $cmd
+        return
+    end
+    
     if test -n "$templates_dir"
         for d in $templates_dir/*
             if test -d "$d" -a -f "$d/silkscreen.sjson"
                 string replace -r '.*/' '' -- "$d"
             end
-        end
-    end
-    
-    find . -maxdepth 1 -type d ! -name '.' 2>/dev/null | while read dir
-        if test -f "$dir/silkscreen.sjson"
-            set -l name (string replace -r '^\./' '' -- $dir)
-            printf './%s/\n' "$name"
         end
     end
 end

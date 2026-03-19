@@ -28,8 +28,10 @@ prefices :: [?]struct{ prefix: string, type: Template_Type }{
 	{ "git+",     .URI },
 	{ "gh:",      .GitHub },
 	{ "@",        .Custom_Git },
+	{ "../",      .Path },
 	{ "./",       .Path },
 	{ "/",        .Path },
+	{ "~",        .Path },
 }
 @require_results
 get_templ_ref :: proc(tstr: string) -> Template_Reference {
